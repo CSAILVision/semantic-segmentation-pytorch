@@ -145,10 +145,12 @@ class TrainDataset(BaseDataset):
             'padding constant must be equal or large than segm downsamping rate'
         batch_images = torch.zeros(
             self.batch_per_gpu, 3, batch_height, batch_width)
-        batch_segms = torch.zeros(
-            self.batch_per_gpu,
-            batch_height // self.segm_downsampling_rate,
-            batch_width // self.segm_downsampling_rate).long()
+        # Padding has no ground truth. Class 0 is a valid label after segm_transform.
+        batch_segms = torch.full(
+            (self.batch_per_gpu,
+             batch_height // self.segm_downsampling_rate,
+             batch_width // self.segm_downsampling_rate),
+            -1, dtype=torch.long)
 
         for i in range(self.batch_per_gpu):
             this_record = batch_records[i]
